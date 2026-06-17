@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="nl" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <title>Team scoreboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link th:href="@{/css/team-pages.css}" rel="stylesheet">
+    <link th:href="@{/css/navbar.css}" rel="stylesheet">
+
+</head>
+<body>
+
+<div th:replace="~{fragments/navbar :: mainNavbar}"></div>
+
+<div class="page-shell">
+    <main class="page-main">
+        <div class="container py-5">
+            <div class="mb-4">
+                <a th:href="@{/teams/mijn}" class="back-link">&larr; Terug naar mijn teams</a>
+            </div>
+            <div class="page-header mb-4">
+                <h1 class="page-title">Team scoreboard</h1>
+                <p class="page-subtitle">Individuele scores binnen het team.</p>
+            </div>
+
+            <div th:if="${team != null}" class="panel mb-4">
+                <div class="panel-header">
+                    <span class="label">Team</span>
+                    <h2 class="section-title mb-0" th:text="${team.teamNaam}">Teamnaam</h2>
+                </div>
+                <div class="panel-body">
+                    <p class="mb-0">
+                        Totale teamscore:
+                        <span class="text-strong" th:text="${team.totaalScore}">0</span>
+                    </p>
+                </div>
+            </div>
+
+            <div th:if="${#lists.isEmpty(leden)}" class="empty-state">
+                <p class="mb-0">Er zijn nog geen teamleden gevonden.</p>
+            </div>
+
+            <div th:unless="${#lists.isEmpty(leden)}" class="panel">
+                <div class="panel-body p-0">
+                    <table class="table table-hover mb-0 align-middle"
+                           style="--bs-table-bg: transparent; color: #1F2A0C;">
+                        <thead>
+                        <tr>
+                            <th class="px-4 py-3">#</th>
+                            <th class="px-4 py-3">Gebruiker</th>
+                            <th class="px-4 py-3">Score</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="lid, iterStat : ${leden}">
+                            <td class="px-4 py-3" th:text="${iterStat.count}">1</td>
+                            <td class="px-4 py-3" th:text="${lid.user.username}">Gebruiker</td>
+                            <td class="px-4 py-3"><strong th:text="${lid.score}">0</strong></td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

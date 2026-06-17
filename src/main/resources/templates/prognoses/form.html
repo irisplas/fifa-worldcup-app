@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="nl" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <title>Prognose invullen</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link th:href="@{/css/navbar.css}" rel="stylesheet">
+    <link th:href="@{/css/team-pages.css}" rel="stylesheet">
+    <style>
+        .prognose-card {
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(168,237,96,0.15);
+            border-radius: 16px;
+            padding: 2rem;
+            max-width: 520px;
+        }
+        .match-banner {
+            background: rgba(168,237,96,0.08);
+            border: 1px solid rgba(168,237,96,0.2);
+            border-radius: 12px;
+            padding: 1.25rem 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+        .match-banner .teams { font-size: 1.4rem; font-weight: 800; color: #A8ED60; }
+        .match-banner .meta { font-size: 0.85rem; color: rgba(240,255,224,0.5); margin-top: 0.25rem; }
+        .score-inputs { display: flex; align-items: center; gap: 1rem; }
+        .score-inputs input {
+            width: 80px; text-align: center;
+            background: rgba(255,255,255,0.07);
+            border: 1px solid rgba(168,237,96,0.25);
+            border-radius: 10px;
+            color: #f0ffe0; font-size: 1.5rem; font-weight: 700; padding: 0.5rem;
+        }
+        .score-inputs input:focus {
+            border-color: #A8ED60;
+            box-shadow: 0 0 0 3px rgba(168,237,96,0.15);
+            outline: none;
+        }
+        .score-divider { font-size: 1.5rem; font-weight: 900; color: #A8ED60; }
+        .alert-warning-soft {
+            background: rgba(255,193,7,0.1); border: 1px solid rgba(255,193,7,0.25);
+            border-radius: 8px; color: #ffc107; padding: 0.75rem 1rem; font-size: 0.88rem;
+        }
+        .field-error { color: #f87171; font-size: 0.82rem; }
+        .btn-gold { background: #A8ED60; color: #0d0d1a; font-weight: 700; border: none; border-radius: 8px; padding: 0.65rem 2rem; }
+        .btn-gold:hover { background: #c4f57a; color: #0d0d1a; }
+
+        /* Scoreregels kaart */
+        .score-rules {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 12px;
+            padding: 1.25rem 1.5rem;
+            margin-top: 1.5rem;
+            max-width: 520px;
+        }
+        .score-rules h3 {
+            font-size: .9rem; font-weight: 700; color: rgba(240,255,224,0.6);
+            text-transform: uppercase; letter-spacing: .06em; margin-bottom: .9rem;
+        }
+        .score-rule-row {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: .35rem 0; border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+        .score-rule-row:last-child { border-bottom: none; }
+        .rule-desc { font-size: .88rem; color: rgba(240,255,224,0.65); }
+        .rule-pts {
+            font-size: .95rem; font-weight: 800; color: #A8ED60;
+            white-space: nowrap; margin-left: 1rem;
+        }
+        .rule-bonus { color: #ffc107; }
+    </style>
+</head>
+<body>
+
+<div th:replace="~{fragments/navbar :: mainNavbar}"></div>
+
+<div class="page-shell">
+    <main class="page-main">
+        <div class="container py-5">
+
+            <div class="mb-4">
+                <a th:if="${wedstrijd != null}"
+                   th:href="@{/wedstrijden/{id}(id=${wedstrijd.id})}"
+                   class="back-link">&larr; Terug naar wedstrijd</a>
+            </div>
+
+            <div class="page-header mb-4">
+                <h1 class="page-title">Prognose invullen</h1>
+                <p class="page-subtitle">Wat wordt de eindstand?</p>
+            </div>
+
+            <div class="prognose-card">
+
+                <!-- Wedstrijd banner -->
+                <div th:if="${wedstrijd != null}" class="match-banner">
+                    <div class="teams"
+                         th:text="${wedstrijd.landA} + ' vs ' + ${wedstrijd.landB}">
+                        Land A vs Land B
+                    </div>
+                    <div class="meta">
+                        <span th:text="${#temporals.format(wedstrijd.datum, 'dd/MM/yyyy')}"></span>
+                        &nbsp;•&nbsp;
+                        <span th:text="${wedstrijd.stadion}"></span>,
+                        <span th:text="${wedstrijd.stad}"></span>
+                    </div>
+                </div>
+
+                <!-- Waarschuwing als al gespeeld -->
+                <div th:if="${wedstrijd != null and wedstrijd.gespeeld}"
+                     class="alert-warning-soft mb-3">
+                    Deze wedstrijd is al gespeeld. Je kunt geen prognose meer wijzigen.
+                </div>
+
+                <!-- Waarschuwing als deadline verstreken -->
+                <div th:if="${deadlineVerstreken == true and !wedstrijd.gespeeld}"
+                     class="alert-warning-soft mb-3">
+                    De deadline is verstreken. Je kunt je prognose niet meer wijzigen (minder dan 1 uur voor aftrap).
+                </div>
+
+                <!-- Bestaande prognose boodschap -->
+                <div th:if="${bestaandePrognose}" class="mb-3"
+                     style="background:rgba(168,237,96,0.1); border:1px solid rgba(168,237,96,0.3); border-radius:8px; padding:.75rem 1rem; display:flex; align-items:center; gap:.5rem;">
+                    <span style="color:#A8ED60;">✓</span>
+                    <span style="color:#A8ED60; font-size:.9rem; font-weight:600;">Je hebt al een prognose ingediend — je past die hieronder aan.</span>
+                </div>
+
+                <!-- Formulier -->
+                <form th:action="@{/prognoses/wedstrijd/{id}(id=${wedstrijd.id})}"
+                      th:object="${prognoseDTO}"
+                      method="post">
+
+                    <input type="hidden" th:field="*{wedstrijdId}">
+
+                    <div class="mb-4">
+                        <label class="form-label" style="color:rgba(240,255,224,0.7); font-weight:600; text-transform:uppercase; font-size:0.85rem; letter-spacing:0.05em;">
+                            Jouw voorspelling
+                        </label>
+                        <div class="score-inputs mt-2">
+                            <input type="number" th:field="*{voorspeldA}"
+                                   min="0" max="99" placeholder="0">
+                            <span class="score-divider">–</span>
+                            <input type="number" th:field="*{voorspeldB}"
+                                   min="0" max="99" placeholder="0">
+                        </div>
+                        <div class="field-error mt-1" th:if="${#fields.hasErrors('voorspeldA')}"
+                             th:errors="*{voorspeldA}">Fout</div>
+                        <div class="field-error mt-1" th:if="${#fields.hasErrors('voorspeldB')}"
+                             th:errors="*{voorspeldB}">Fout</div>
+                    </div>
+
+                    <button type="submit" class="btn btn-gold w-100"
+                            th:disabled="${(wedstrijd != null and wedstrijd.gespeeld) or deadlineVerstreken == true}">
+                        <span th:text="${bestaandePrognose} ? 'Prognose aanpassen' : 'Prognose opslaan'">
+                            Opslaan
+                        </span>
+                    </button>
+                </form>
+
+            </div>
+
+            <!-- Scoreberekening uitleg -->
+            <div class="score-rules">
+                <h3>Hoe werkt de scoring?</h3>
+                <div class="score-rule-row">
+                    <span class="rule-desc">Exacte uitslag correct</span>
+                    <span class="rule-pts" th:text="${puntenExact} + ' punten'">3 punten</span>
+                </div>
+                <div class="score-rule-row">
+                    <span class="rule-desc">Juiste winnaar of gelijkspel (niet exact)</span>
+                    <span class="rule-pts" th:text="${puntenWinnaar} + ' punten'">1 punt</span>
+                </div>
+                <div class="score-rule-row">
+                    <span class="rule-desc">Als enige in je team exact goed</span>
+                    <span class="rule-pts rule-bonus" th:text="'+' + ${bonusEnigeExact} + ' bonus'">+5 bonus</span>
+                </div>
+                <div class="score-rule-row">
+                    <span class="rule-desc">Als enige in je team juiste winnaar</span>
+                    <span class="rule-pts rule-bonus" th:text="'+' + ${bonusEnigeWinnaar} + ' bonus'">+2 bonus</span>
+                </div>
+            </div>
+
+        </div>
+    </main>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="nl" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Team scorebord</title>
+    <link rel="stylesheet" th:href="@{/css/team-pages.css}">
+    <link th:href="@{/css/navbar.css}" rel="stylesheet">
+
+
+</head>
+<body>
+<div class="page-shell">
+
+    <div th:replace="~{fragments/navbar :: mainNavbar}"></div>
+    <main class="page-main">
+        <div style="max-width: 1100px; margin: 0 auto; padding: 2rem 1.25rem 3rem;">
+
+            <header class="page-header">
+                <h1 class="page-title">Team scorebord</h1>
+                <p class="page-subtitle" th:if="${team != null}">
+                    Ranglijst van team <span th:text="${team.teamNaam}">Teamnaam</span>
+                </p>
+                <p class="page-subtitle" th:unless="${team != null}">
+                    Overzicht van de spelers en hun punten.
+                </p>
+            </header>
+
+            <section style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem; margin-bottom: 2rem;">
+
+                <div class="panel">
+                    <div class="panel-header">
+                        <span class="label">Team</span>
+                        <h2 class="section-title" style="margin-bottom: 0;">Teaminformatie</h2>
+                    </div>
+                    <div class="panel-body">
+                        <div class="detail-grid">
+                            <div class="meta-row">
+                                <span class="text-soft">Teamnaam</span>
+                                <span class="text-strong" th:text="${team != null ? team.teamNaam : 'Onbekend'}">Teamnaam</span>
+                            </div>
+                            <div class="meta-row">
+                                <span class="text-soft">Totale teamscore</span>
+                                <span class="badge-soft" th:text="${team != null ? team.totaalScore : 0}">0</span>
+                            </div>
+                            <div class="meta-row">
+                                <span class="text-soft">Aantal spelers</span>
+                                <span class="badge-soft" th:text="${scorebord != null ? #lists.size(scorebord) : 0}">0</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="panel" th:if="${besteSpeler != null}">
+                    <div class="panel-header">
+                        <span class="label">Topspeler</span>
+                        <h2 class="section-title" style="margin-bottom: 0;">Beste speler</h2>
+                    </div>
+                    <div class="panel-body">
+                        <div class="detail-grid">
+                            <div class="meta-row">
+                                <span class="text-soft">Naam</span>
+                                <span class="text-strong" th:text="${besteSpeler.gebruikersnaam}">Naam</span>
+                            </div>
+                            <div class="meta-row">
+                                <span class="text-soft">Rang</span>
+                                <span class="badge-soft" th:text="${'Top ' + besteSpeler.rang}">Top 1</span>
+                            </div>
+                            <div class="meta-row">
+                                <span class="text-soft">Punten</span>
+                                <span class="text-strong" th:text="${besteSpeler.score + ' punten'}">0 punten</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="panel-footer">
+                        Deze speler staat momenteel bovenaan in het team.
+                    </div>
+                </div>
+
+                <div class="panel" th:unless="${besteSpeler != null}">
+                    <div class="panel-header">
+                        <span class="label">Topspeler</span>
+                        <h2 class="section-title" style="margin-bottom: 0;">Beste speler</h2>
+                    </div>
+                    <div class="panel-body">
+                        <p class="text-soft" style="margin: 0;">
+                            Er is nog geen topspeler beschikbaar.
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+            <section class="panel">
+                <div class="panel-header">
+                    <span class="label">Ranglijst</span>
+                    <h2 class="section-title" style="margin-bottom: 0;">Scorebord van het team</h2>
+                </div>
+
+                <div class="panel-body" th:if="${scorebord != null and !#lists.isEmpty(scorebord)}">
+                    <ul class="list-panel">
+                        <li class="list-item"
+                            th:each="speler, stat : ${scorebord}"
+                            th:style="${stat.first} ? 'border: 2px solid #A8ED60;' : ''">
+
+                            <div style="display: flex; align-items: center; gap: 1rem;">
+                                <div class="badge-soft" th:text="${'#' + speler.rang}">#1</div>
+
+                                <div>
+                                    <div class="text-strong" style="font-size: 1.05rem;"
+                                         th:text="${speler.gebruikersnaam}">
+                                        Spelernaam
+                                    </div>
+                                    <div class="text-soft" style="margin-top: 0.25rem;">
+                                        Gebruiker ID:
+                                        <span th:text="${speler.userId}">1</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div style="display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
+<!--                                <span class="badge-soft" th:if="${stat.first}">Leider</span>-->
+<!--                                <span class="badge-soft" th:if="${speler.rang == 2}">Runner-up</span>-->
+<!--                                <span class="badge-soft" th:if="${speler.rang == 3}">Top 3</span>-->
+                                <span class="text-strong" th:text="${speler.score + ' punten'}">0 punten</span>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="panel-body" th:unless="${scorebord != null and !#lists.isEmpty(scorebord)}">
+                    <div class="empty-state">
+                        <h3 style="margin-bottom: 0.75rem;">Nog geen scoregegevens</h3>
+                        <p style="margin: 0;">
+                            Zodra spelers punten verzamelen, verschijnt hier automatisch het scorebord van het team.
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <footer class="custom-footer">
+        <div style="max-width: 1100px; margin: 0 auto; padding: 1rem 1.25rem;">
+            Team scorebord - WK Predictor
+        </div>
+    </footer>
+</div>
+</body>
+</html>

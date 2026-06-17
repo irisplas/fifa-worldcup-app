@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="nl" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <title>Mijn teams</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link th:href="@{/css/team-pages.css}" rel="stylesheet">
+    <link th:href="@{/css/navbar.css}" rel="stylesheet">
+    <style>
+        /* Sectie-headers */
+        .section-label {
+            font-size: .78rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: .08em;
+            margin-bottom: .75rem;
+            display: flex;
+            align-items: center;
+            gap: .5rem;
+        }
+        .section-label.eigenaar-label { color: #A8ED60; }
+        .section-label.lid-label { color: rgba(240,255,224,0.5); }
+
+        /* Team items: eigenaar vs lid */
+        .list-item.is-eigenaar {
+            border-left: 3px solid #A8ED60;
+        }
+        .list-item.is-lid {
+            border-left: 3px solid rgba(255,255,255,0.12);
+        }
+        .team-rol-badge {
+            display: inline-block; padding: 2px 10px; border-radius: 999px;
+            font-size: .75rem; font-weight: 700; margin-top: .2rem;
+        }
+        .badge-eigenaar {
+            background: rgba(168,237,96,0.18); color: #A8ED60;
+            border: 1px solid rgba(168,237,96,0.3);
+        }
+        .badge-lid {
+            background: rgba(255,255,255,0.06); color: rgba(240,255,224,0.5);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        /* Delete / verlaten modal */
+        .modal-overlay {
+            display: none; position: fixed; inset: 0;
+            background: rgba(0,0,0,0.65); backdrop-filter: blur(4px);
+            z-index: 9999; align-items: center; justify-content: center;
+            animation: fadeIn .18s ease;
+        }
+        .modal-overlay.open { display: flex; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        .modal-card {
+            background: #141425; border: 1px solid rgba(248,113,113,0.25);
+            border-radius: 20px; padding: 2.2rem 2.5rem;
+            max-width: 400px; width: 90%; text-align: center;
+            box-shadow: 0 8px 40px rgba(0,0,0,0.6);
+            animation: popIn .22s cubic-bezier(.34,1.56,.64,1);
+        }
+        @keyframes popIn { from { transform: scale(.88); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+        .modal-title { font-size: 1.25rem; font-weight: 800; color: #f0ffe0; margin-bottom: .4rem; }
+        .modal-subtitle { color: rgba(240,255,224,0.55); font-size: .9rem; margin-bottom: 1.6rem; }
+        .modal-actions { display: flex; gap: .8rem; justify-content: center; }
+        .btn-modal-cancel {
+            background: rgba(255,255,255,0.07); color: #f0ffe0;
+            border: 1px solid rgba(255,255,255,0.15); border-radius: 10px;
+            padding: .55rem 1.4rem; font-weight: 600; cursor: pointer;
+            transition: background .15s;
+        }
+        .btn-modal-cancel:hover { background: rgba(255,255,255,0.13); }
+        .btn-modal-confirm {
+            background: rgba(220,53,69,0.85); color: #fff;
+            border: none; border-radius: 10px;
+            padding: .55rem 1.4rem; font-weight: 700; cursor: pointer;
+            transition: background .15s;
+        }
+        .btn-modal-confirm:hover { background: rgba(220,53,69,1); }
+    </style>
+</head>
+<body>
+
+<!-- Modal: team verlaten -->
+<div id="verlatenModal" class="modal-overlay" onclick="handleOverlayClick(event, 'verlatenModal')">
+    <div class="modal-card">
+        <div class="modal-title">Team verlaten?</div>
+        <div class="modal-subtitle">Je verlaat dit team. Je kunt later opnieuw aansluiten met een invitecode.</div>
+        <div class="modal-actions">
+            <button class="btn-modal-cancel" onclick="closeModal('verlatenModal')">Annuleren</button>
+            <button class="btn-modal-confirm" onclick="confirmAction('verlatenModal')">Ja, verlaten</button>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: team verwijderen -->
+<div id="verwijderenModal" class="modal-overlay" onclick="handleOverlayClick(event, 'verwijderenModal')">
+    <div class="modal-card">
+        <div class="modal-title">Team verwijderen?</div>
+        <div class="modal-subtitle">Dit verwijdert het team en alle leden. Dit kan niet ongedaan worden gemaakt.</div>
+        <div class="modal-actions">
+            <button class="btn-modal-cancel" onclick="closeModal('verwijderenModal')">Annuleren</button>
+            <button class="btn-modal-confirm" onclick="confirmAction('verwijderenModal')">Ja, verwijderen</button>
+        </div>
+    </div>
+</div>
+
+<div th:replace="~{fragments/navbar :: mainNavbar}"></div>
+<div class="page-shell">
+    <main class="page-main">
+        <div class="container py-5">
+            <div class="page-header mb-4">
+                <h1 class="page-title">Mijn teams</h1>
+                <p class="page-subtitle">Je persoonlijke teamoverzicht.</p>
+            </div>
+
+            <div class="d-flex gap-2 flex-wrap mb-4">
+                <a th:href="@{/teams/aanmaken}" class="btn btn-gold">Nieuw team</a>
+                <a th:href="@{/teams/aansluiten}" class="btn btn-outline-accent">Aansluiten</a>
+            </div>
+
+            <!-- Geen teams -->
+            <div th:unless="${heeftTeams}" class="empty-state">
+                <p class="mb-0">Je zit nog niet in een team. Maak er één aan of sluit je aan met een invitecode.</p>
+            </div>
+
+            <!-- Eigen teams (eigenaar) -->
+            <div th:if="${not #lists.isEmpty(eigenTeams)}" class="mb-4">
+                <div class="section-label eigenaar-label">Teams die jij beheert</div>
+                <ul class="list-panel">
+                    <li th:each="team : ${eigenTeams}" class="list-item is-eigenaar">
+                        <div>
+                            <div class="text-strong" th:text="${team.teamNaam}">Teamnaam</div>
+                            <span class="team-rol-badge badge-eigenaar">Eigenaar</span>
+                            <div class="text-soft mt-1">
+                                <span th:text="${team.totaalScore}">0</span> punten
+                            </div>
+                        </div>
+                        <div class="d-flex gap-2 flex-wrap justify-content-end">
+                            <a th:href="@{/teams/{id}(id=${team.id})}" class="btn btn-gold btn-sm">Bekijk</a>
+                            <a th:href="@{/teams/scorebord/{id}(id=${team.id})}" class="btn btn-outline-accent btn-sm">Scoreboard</a>
+                            <!-- Team verwijderen (eigenaar) -->
+                            <form th:action="@{/teams/{id}/verwijderen(id=${team.id})}" method="post">
+                                <button type="button" class="btn btn-sm"
+                                        style="background:rgba(220,53,69,0.15); color:#f87171; border:1px solid rgba(220,53,69,0.3);"
+                                        onclick="openModal('verwijderenModal', this.closest('form'))">
+                                    Verwijderen
+                                </button>
+                            </form>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- Gejoinde teams (lid) -->
+            <div th:if="${not #lists.isEmpty(gejoindTeams)}">
+                <div class="section-label lid-label">Teams waar je bij aangesloten bent</div>
+                <ul class="list-panel">
+                    <li th:each="team : ${gejoindTeams}" class="list-item is-lid">
+                        <div>
+                            <div class="text-strong" th:text="${team.teamNaam}">Teamnaam</div>
+                            <span class="team-rol-badge badge-lid">Lid</span>
+                            <div class="text-soft mt-1">
+                                <span th:text="${team.totaalScore}">0</span> punten
+                            </div>
+                        </div>
+                        <div class="d-flex gap-2 flex-wrap justify-content-end">
+                            <a th:href="@{/teams/{id}(id=${team.id})}" class="btn btn-gold btn-sm">Bekijk</a>
+                            <a th:href="@{/teams/scorebord/{id}(id=${team.id})}" class="btn btn-outline-accent btn-sm">Scoreboard</a>
+                            <!-- Team verlaten (lid) -->
+                            <form th:action="@{/teams/{id}/verlaten(id=${team.id})}" method="post">
+                                <button type="button" class="btn btn-sm"
+                                        style="background:rgba(255,193,7,0.1); color:#ffc107; border:1px solid rgba(255,193,7,0.25);"
+                                        onclick="openModal('verlatenModal', this.closest('form'))">
+                                    Verlaten
+                                </button>
+                            </form>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+
+        </div>
+    </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    const pendingForms = {};
+
+    function openModal(modalId, form) {
+        pendingForms[modalId] = form;
+        document.getElementById(modalId).classList.add('open');
+    }
+
+    function closeModal(modalId) {
+        pendingForms[modalId] = null;
+        document.getElementById(modalId).classList.remove('open');
+    }
+
+    function confirmAction(modalId) {
+        if (pendingForms[modalId]) pendingForms[modalId].submit();
+    }
+
+    function handleOverlayClick(e, modalId) {
+        if (e.target === document.getElementById(modalId)) closeModal(modalId);
+    }
+
+    document.addEventListener('keydown', e => {
+        if (e.key === 'Escape') {
+            ['verlatenModal', 'verwijderenModal'].forEach(id => closeModal(id));
+        }
+    });
+</script>
+</body>
+</html>

@@ -1,0 +1,286 @@
+/* Detailpagina – zelfdepaarse lime‑familie maar méér pop */
+
+body {
+    background: linear-gradient(135deg, #120033 0%, #1A0047 100%);
+    color: #F0FFE0;
+    font-family: 'Segoe UI', sans-serif;
+    min-height: 100vh;
+}
+
+/* Navbar – identiek aan overzicht voor consistentie */
+.custom-navbar {
+    background: linear-gradient(90deg, #310075 0%, #42009C 100%);
+    border-bottom: 1px solid #120033;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
+}
+
+.brand-highlight {
+    color: #A8ED60;
+    font-weight: 700;
+    font-size: 1.2rem;
+    text-decoration: none;
+}
+
+.brand-highlight:hover {
+    color: #1F2A0C;
+}
+
+/* Titles */
+.page-title {
+    font-size: 2.4rem;
+    font-weight: 800;
+    color: #A8ED60;
+    margin-bottom: 0.35rem;
+    text-shadow: 0 2px 8px rgba(168, 237, 96, 0.4);
+}
+
+.page-subtitle {
+    color: #BAC0C9;
+    margin-bottom: 0;
+}
+
+/* Buttons */
+.btn-gold {
+    background: linear-gradient(135deg, #B2E907 0%, #A8ED60 100%);
+    color: #0A1A02;
+    font-weight: 700;
+    border: none;
+    border-radius: 12px;
+    box-shadow: 0 5px 15px rgba(168, 237, 96, 0.35);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    letter-spacing: 0.8px;
+}
+
+.btn-gold:hover {
+    background: linear-gradient(135deg, #A8ED60 0%, #93D63B 100%);
+    transform: translateY(-1px);
+    box-shadow: 0 8px 25px rgba(168, 237, 96, 0.5);
+}
+
+.btn-outline-accent {
+    border: 2px solid #D32F2F;
+    color: #D32F2F;
+    border-radius: 12px;
+    background-color: transparent;
+    font-weight: 600;
+    box-shadow: 0 5px 15px rgba(211, 47, 47, 0.25);
+    transition: transform 0.2s ease, background 0.2s ease, color 0.2s ease;
+    letter-spacing: 0.8px;
+}
+
+.btn-outline-accent:hover {
+    background-color: #EF9A9A;
+    color: #0A1A02;
+    transform: translateY(-1px);
+    box-shadow: 0 8px 25px rgba(211, 47, 47, 0.4);
+}
+
+/* Back link */
+.back-link {
+    color: #A8ED60;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.95rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.5rem 1rem;
+    border-radius: 12px;
+    background: rgba(168, 237, 96, 0.15);
+    transition: background 0.2s ease, color 0.2s ease;
+}
+
+.back-link:hover {
+    color: #1F2A0C;
+    background: rgba(168, 237, 96, 0.35);
+}
+
+/* Hero */
+.detail-hero-card {
+    background: linear-gradient(155deg, #F8FEE6 0%, #EAF8B8 100%);
+    border: 2px solid #D1E97D;
+    border-radius: 24px;
+    padding: 2.3rem 2.5rem;
+    box-shadow: 0 14px 60px rgba(0, 0, 0, 0.25);
+    position: relative;
+    overflow: hidden;
+    z-index: 1;
+}
+
+.detail-hero-card::before,
+.detail-hero-card::after {
+    content: "";
+    position: absolute;
+    height: 60px;
+    width: 100%;
+    background: repeating-linear-gradient(45deg,
+    transparent 0,
+    transparent 4px,
+    rgba(168, 237, 96, 0.25) 4px,
+    rgba(168, 237, 96, 0.25) 8px);
+    top: -20px;
+    left: 0;
+}
+
+.detail-hero-card::after {
+    top: auto;
+    bottom: -20px;
+    opacity: 0.5;
+    transform: rotate(180deg);
+}
+
+.hero-label {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: #1F2A0C;
+    font-weight: 700;
+    display: inline-block;
+    padding: 0.25rem 0.7rem;
+    background: rgba(255, 255, 255, 0.35);
+    border-radius: 999px;
+    margin-bottom: 0.7rem;
+    box-shadow: 0 3px 12px rgba(168, 237, 96, 0.4);
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+}
+
+.detail-title {
+    font-size: 2.4rem;
+    font-weight: 900;
+    color: #741313;
+    margin-bottom: 0.4rem;
+    letter-spacing: -0.03em;
+    text-shadow: 0 2px 6px rgba(116, 19, 19, 0.35);
+}
+
+.detail-subtitle {
+    color: #4A5568;
+    font-size: 1.05rem;
+    margin-bottom: 0;
+    font-weight: 500;
+}
+
+.separator {
+    margin: 0 0.5rem;
+    color: #1F2A0C;
+}
+
+.hero-right {
+    text-align: right;
+    min-width: 240px;
+}
+
+/* Score */
+.score-label {
+    display: block;
+    color: #1F2A0C;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    font-weight: 700;
+    margin-bottom: 0.45rem;
+}
+
+.score-value {
+    font-size: 2.5rem;
+    font-weight: 900;
+    color: #6A0F0F;
+    line-height: 1;
+    text-shadow: 0 3px 12px rgba(106, 15, 15, 0.35);
+    letter-spacing: -0.04em;
+}
+
+/* ── Info grid (wedstrijdinformatie) ── */
+.detail-card {
+    background: linear-gradient(155deg, #F8FEE6 0%, #EAF8B8 100%);
+    border: 1.5px solid #D1E97D;
+    border-radius: 20px;
+    padding: 1.8rem 2rem;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15);
+    color: #1F2A0C;
+}
+
+.section-title {
+    font-size: 1.1rem;
+    font-weight: 800;
+    color: #3B5A0A;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 1.2rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 2px solid rgba(168, 237, 96, 0.5);
+}
+
+.info-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem 1.5rem;
+}
+
+.info-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+}
+
+.info-label {
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: #5A7A20;
+}
+
+.info-value {
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: #1F2A0C;
+}
+
+/* ── Status kaart ── */
+.side-card {
+    background: linear-gradient(155deg, #F8FEE6 0%, #EAF8B8 100%);
+    border: 1.5px solid #D1E97D;
+    border-radius: 20px;
+    padding: 1.5rem 1.8rem;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+    color: #1F2A0C;
+}
+
+.side-text {
+    color: #3A4A20;
+    font-size: 0.95rem;
+    line-height: 1.55;
+    margin: 0;
+}
+
+.status-badge {
+    display: inline-block;
+    padding: 0.35rem 1rem;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.status-badge.played {
+    background: rgba(168, 237, 96, 0.25);
+    color: #2D5A00;
+    border: 1.5px solid rgba(168, 237, 96, 0.6);
+}
+
+.status-badge.upcoming {
+    background: rgba(255, 200, 0, 0.15);
+    color: #7A5500;
+    border: 1.5px solid rgba(255, 200, 0, 0.45);
+}
+
+/* ── detail-hero-card flex layout ── */
+.detail-hero-card {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+}

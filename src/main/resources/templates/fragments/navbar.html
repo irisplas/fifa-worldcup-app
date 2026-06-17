@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="nl"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<body>
+<nav class="custom-navbar" th:fragment="mainNavbar">
+    <div class="navbar-inner">
+        <a class="navbar-brand brand-highlight" th:href="@{/wedstrijden}">
+            <span class="brand-kicker">FIFA</span>
+            <span class="brand-main">World Cup 2026</span>
+        </a>
+
+        <div class="navbar-right">
+            <div class="nav-links">
+                <a th:href="@{/wedstrijden}" class="nav-link-custom">Wedstrijden</a>
+                <a th:href="@{/teams/top10}" class="nav-link-custom">Top 10 Teams</a>
+
+                <span sec:authorize="isAuthenticated()">
+                    <a th:href="@{/teams/mijn}" class="nav-link-custom">Mijn Team</a>
+                </span>
+
+                <span sec:authorize="hasRole('ADMIN')">
+                    <a th:href="@{/admin/wedstrijden}" class="nav-link-custom">Admin</a>
+                </span>
+            </div>
+
+            <div class="nav-actions" sec:authorize="isAnonymous()">
+                <a th:href="@{/login}" class="btn-nav btn-nav-secondary">Inloggen</a>
+                <a th:href="@{/registreer}" class="btn-nav btn-nav-primary">Registreren</a>
+            </div>
+
+            <div class="user-box" sec:authorize="isAuthenticated()">
+                <div class="user-meta">
+                    <span class="user-name" sec:authentication="name">iris</span>
+                    <span class="user-role" sec:authorize="hasRole('ADMIN')">Admin</span>
+                    <span class="user-role" sec:authorize="hasRole('USER')">Speler</span>
+                </div>
+
+                <form th:action="@{/logout}" method="post" class="logout-form">
+                    <button type="submit" class="btn-nav btn-nav-secondary">Uitloggen</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</nav>
+</body>
+</html>

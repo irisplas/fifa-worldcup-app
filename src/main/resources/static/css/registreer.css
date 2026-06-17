@@ -1,0 +1,103 @@
+/* registreer.css */
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    background: linear-gradient(135deg, #120033 0%, #1A0047 100%);
+    color: #F0FFE0;
+    font-family: 'Segoe UI', sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 2rem;
+}
+
+.registreer-container {
+    width: 100%;
+    max-width: 520px;
+    background: linear-gradient(155deg, #F8FEE6 0%, #EAF8B8 100%);
+    border: 2px solid #D1E97D;
+    border-radius: 24px;
+    box-shadow: 0 14px 60px rgba(0, 0, 0, 0.25);
+    padding: 2.5rem;
+    color: #1F2A0C;
+}
+
+.registreer-title {
+    margin: 0 0 1.5rem;
+    font-size: 2.2rem;
+    font-weight: 900;
+    color: #741313;
+    text-align: center;
+}
+
+form {
+    display: grid;
+    gap: 1rem;
+}
+
+form div {
+    display: grid;
+    gap: 0.35rem;
+}
+
+label {
+    font-weight: 700;
+    font-size: 0.95rem;
+    color: #1F2A0C;
+}
+
+input {
+    width: 100%;
+    padding: 0.9rem 1rem;
+    border-radius: 12px;
+    border: 2px solid #C7D67A;
+    background: rgba(255, 255, 255, 0.8);
+    color: #1F2A0C;
+    outline: none;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+    box-sizing: border-box;
+}
+
+input:focus {
+    border-color: #A8ED60;
+    box-shadow: 0 0 0 4px rgba(168, 237, 96, 0.25);
+}
+
+button[type="submit"] {
+    margin-top: 0.5rem;
+    padding: 0.95rem 1.2rem;
+    border: none;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #B2E907 0%, #A8ED60 100%);
+    color: #0A1A02;
+    font-weight: 800;
+    letter-spacing: 0.6px;
+    cursor: pointer;
+    box-shadow: 0 5px 15px rgba(168, 237, 96, 0.35);
+    transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+button[type="submit"]:hover {
+    transform: translateY(-1px);
+    background: linear-gradient(135deg, #A8ED60 0%, #93D63B 100%);
+    box-shadow: 0 8px 25px rgba(168, 237, 96, 0.5);
+}
+
+p {
+    margin: 0;
+    font-size: 0.9rem;
+    color: #D32F2F;
+    font-weight: 600;
+}
+
+@media (max-width: 600px) {
+    .registreer-container {
+        padding: 1.5rem;
+        border-radius: 18px;
+    }
+
+    .registreer-title {
+        font-size: 1.8rem;
+    }
+}

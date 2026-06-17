@@ -1,0 +1,360 @@
+/* Top 10 Teams – paarse/lime spectaculaire stijl */
+
+:root {
+    --bg-1: #120033;
+    --bg-2: #160550;
+    --panel: rgba(31, 3, 73, 0.92);
+    --panel-strong: #2A0566;
+    --text: #F0FFE0;
+    --muted: #BABFC6;
+    --lime: #A8ED60;
+    --lime-2: #D7FF9A;
+    --silver: #D9E2F2;
+    --bronze: #E4A06F;
+    --line: rgba(168, 237, 96, 0.22);
+    --shadow: 0 16px 48px rgba(0, 0, 0, 0.28);
+}
+
+body {
+    background: linear-gradient(135deg, var(--bg-1) 0%, var(--bg-2) 100%);
+    color: var(--text);
+    font-family: 'Segoe UI', sans-serif;
+    min-height: 100vh;
+}
+
+.custom-navbar {
+    background: linear-gradient(90deg, #310075 0%, #42009C 100%);
+    border-bottom: 1px solid #120033;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
+}
+
+.brand-highlight {
+    color: var(--lime);
+    font-weight: 700;
+    font-size: 1.2rem;
+    text-decoration: none;
+    position: relative;
+}
+
+.brand-highlight::after {
+    content: "";
+    position: absolute;
+    top: 100%;
+    left: 0;
+    width: 100%;
+    height: 2px;
+    background: var(--lime);
+    opacity: 0;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+.brand-highlight:hover {
+    color: #fff;
+}
+
+.brand-highlight:hover::after {
+    opacity: 1;
+    transform: scaleX(1);
+}
+
+.nav-link.text-light:hover {
+    color: var(--lime) !important;
+}
+
+.page-header {
+    position: relative;
+    padding: 2rem 0 1.5rem;
+}
+
+.page-header::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 8px;
+    height: 100%;
+    background: var(--lime);
+    clip-path: inset(0 0 100% 0);
+    animation: headerSlide 1.2s ease-out forwards;
+}
+
+@keyframes headerSlide {
+    0% { clip-path: inset(0 0 100% 0); }
+    100% { clip-path: inset(0); }
+}
+
+.page-title {
+    font-size: clamp(2.2rem, 4vw, 3.4rem);
+    font-weight: 800;
+    color: var(--lime);
+    margin-bottom: 0.35rem;
+    margin-left: 2rem;
+    text-shadow: 0 2px 10px rgba(168, 237, 96, 0.45);
+}
+
+.page-subtitle {
+    color: #BABFC6;
+    margin-bottom: 0;
+    margin-left: 2rem;
+    font-size: 1rem;
+}
+
+.btn-gold {
+    background: linear-gradient(135deg, #B2E907 0%, #A8ED60 100%);
+    color: #0A1A02;
+    font-weight: 700;
+    border: none;
+    border-radius: 12px;
+    box-shadow: 0 5px 15px rgba(168, 237, 96, 0.35);
+    transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+    letter-spacing: 0.8px;
+}
+
+.btn-gold:hover {
+    background: linear-gradient(135deg, #A8ED60 0%, #93D63B 100%);
+    transform: translateY(-1px);
+    box-shadow: 0 8px 25px rgba(168, 237, 96, 0.5);
+    filter: brightness(1.02);
+    color: #081401;
+}
+
+.btn-outline-light {
+    border-width: 1px;
+}
+
+.btn-outline-accent {
+    border: 2px solid #D32F2F;
+    color: #D32F2F;
+    border-radius: 12px;
+    background-color: transparent;
+    font-weight: 600;
+    box-shadow: 0 5px 15px rgba(211, 47, 47, 0.25);
+    transition: transform 0.2s ease, background 0.2s ease, color 0.2s ease;
+    letter-spacing: 0.8px;
+}
+
+.btn-outline-accent:hover {
+    background-color: #EF9A9A;
+    color: #0A1A02;
+    transform: translateY(-1px);
+    box-shadow: 0 8px 25px rgba(211, 47, 47, 0.4);
+}
+
+.top10-wrapper {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+}
+
+.rank-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1rem 1.2rem;
+    background: linear-gradient(145deg, #F8FEE6 0%, #F0FBD0 100%);
+    border: 1px solid #E0FB8D;
+    border-radius: 18px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.18);
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.rank-row::after {
+    content: "";
+    position: absolute;
+    inset: -30%;
+    opacity: 0;
+    filter: blur(28px);
+    transition: opacity 0.35s ease, transform 0.35s ease;
+    transform: scale(0.9);
+    pointer-events: none;
+    z-index: 0;
+}
+
+.rank-row > * {
+    position: relative;
+    z-index: 1;
+}
+
+.rank-row:hover {
+    transform: translateY(-6px);
+}
+
+/* GOUD */
+.rank-gold {
+    background: linear-gradient(145deg, #FFF8D6 0%, #FFE58A 45%, #D6AE2B 100%);
+    border: 1px solid #F4C542;
+    box-shadow:
+            0 12px 30px rgba(244, 197, 66, 0.28),
+            0 0 20px rgba(255, 223, 120, 0.22);
+}
+
+.rank-gold::after {
+    opacity: 1;
+    background: radial-gradient(circle, rgba(255, 215, 90, 0.55) 0%, rgba(255, 215, 90, 0.18) 45%, transparent 75%);
+}
+
+.rank-gold .rank-digit {
+    background: linear-gradient(145deg, #FFFDF2 0%, #FFE28A 100%);
+    border: 1px solid #D4A514;
+    color: #5B3A00;
+}
+
+.rank-gold .team-name,
+.rank-gold .score-value {
+    color: #5B3A00;
+}
+
+/* ZILVER */
+.rank-silver {
+    background: linear-gradient(145deg, #FFFFFF 0%, #EAEFF5 45%, #BCC6D3 100%);
+    border: 1px solid #C7D0DC;
+    box-shadow:
+            0 12px 30px rgba(201, 210, 223, 0.30),
+            0 0 18px rgba(236, 242, 250, 0.20);
+}
+
+.rank-silver::after {
+    opacity: 1;
+    background: radial-gradient(circle, rgba(235, 240, 247, 0.58) 0%, rgba(215, 223, 233, 0.20) 45%, transparent 75%);
+}
+
+.rank-silver .rank-digit {
+    background: linear-gradient(145deg, #FFFFFF 0%, #E1E8F0 100%);
+    border: 1px solid #AEB8C6;
+    color: #44515F;
+}
+
+.rank-silver .team-name,
+.rank-silver .score-value {
+    color: #44515F;
+}
+
+/* BRONS */
+.rank-bronze {
+    background: linear-gradient(145deg, #FFF3E8 0%, #E8B07C 45%, #B86A32 100%);
+    border: 1px solid #D4884E;
+    box-shadow:
+            0 12px 30px rgba(201, 122, 63, 0.28),
+            0 0 18px rgba(232, 176, 124, 0.18);
+}
+
+.rank-bronze::after {
+    opacity: 1;
+    background: radial-gradient(circle, rgba(226, 145, 88, 0.50) 0%, rgba(214, 134, 82, 0.18) 45%, transparent 75%);
+}
+
+.rank-bronze .rank-digit {
+    background: linear-gradient(145deg, #FFF7F1 0%, #E8B07C 100%);
+    border: 1px solid #B86A32;
+    color: #5E2F12;
+}
+
+.rank-bronze .team-name,
+.rank-bronze .score-value {
+    color: #5E2F12;
+}
+
+/* Algemene rangbadge */
+.rank-digit {
+    display: inline-flex;
+    width: 2.6rem;
+    height: 2.6rem;
+    align-items: center;
+    justify-content: center;
+    border-radius: 999px;
+    font-weight: 900;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
+}
+
+.rank-info {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+}
+
+.team-name {
+    font-size: 1.05rem;
+    font-weight: 800;
+    color: #5A0B0B;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.team-meta {
+    color: #4A5568;
+    font-size: 0.9rem;
+}
+
+.rank-score {
+    text-align: right;
+    padding-left: 1rem;
+    min-width: 96px;
+}
+
+.score-value {
+    display: block;
+    font-size: 1.7rem;
+    font-weight: 900;
+    color: #5A0B0B;
+    line-height: 1;
+}
+
+.score-label {
+    display: block;
+    color: #4A5568;
+    font-size: 0.8rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 3.5rem 2.5rem;
+    background: linear-gradient(135deg, #1F0349 0%, #2A0566 100%);
+    color: #BAC0C9;
+    border: 1px dashed rgba(255, 255, 255, 0.25);
+    border-radius: 16px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+}
+
+.join-cta-text {
+    color: #BABFC6;
+    margin-bottom: 1rem;
+    font-size: 1.05rem;
+}
+
+.custom-footer {
+    border-top: 1px solid rgba(255, 255, 255, 0.15);
+    color: #A5AAB5;
+    font-size: 0.85rem;
+    background: #140040;
+    backdrop-filter: blur(8px);
+}
+
+@media (max-width: 768px) {
+    .rank-row {
+        flex-wrap: wrap;
+        padding: 1rem;
+    }
+
+    .rank-number {
+        width: auto;
+        min-width: 3rem;
+    }
+
+    .rank-score {
+        width: 100%;
+        text-align: left;
+        padding-left: 0;
+        padding-top: 0.3rem;
+        border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+}

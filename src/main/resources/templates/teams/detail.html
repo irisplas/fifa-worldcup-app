@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="nl" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <title>Team detail</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link th:href="@{/css/team-pages.css}" rel="stylesheet">
+    <link th:href="@{/css/navbar.css}" rel="stylesheet">
+
+</head>
+<body>
+
+<div th:replace="~{fragments/navbar :: mainNavbar}"></div>
+
+<div class="page-shell">
+    <main class="page-main">
+        <div class="container py-5">
+            <div class="mb-4">
+                <a th:if="${from == 'top10'}" th:href="@{/top10}" class="back-link">&larr; Terug naar top 10</a>
+                <a th:unless="${from == 'top10'}" th:href="@{/teams/mijn}" class="back-link">&larr; Terug naar mijn teams</a>
+            </div>
+            <div class="page-header mb-4">
+                <h1 class="page-title">Team detail</h1>
+                <p class="page-subtitle">Overzicht van teaminfo en leden.</p>
+            </div>
+
+            <div th:if="${team != null}" class="panel mx-auto" style="max-width: 760px;">
+
+                <!-- Teaminfo -->
+                <div class="panel-header">
+                    <span class="label">Team</span>
+                    <h2 class="section-title mb-0" th:text="${team.teamNaam}">Teamnaam</h2>
+                </div>
+                <div class="panel-body detail-grid">
+                    <div class="meta-row">
+                        <span class="text-strong">Eigenaar</span>
+                        <span class="text-soft" th:text="${team.eigenaar.username}">eigenaar</span>
+                    </div>
+                    <div class="meta-row" th:if="${isEigenaar}">
+                        <span class="text-strong">Invitecode</span>
+                        <span class="text-soft" th:text="${team.inviteCode}">ABC123</span>
+                    </div>
+                    <div class="meta-row">
+                        <span class="text-strong">Totale score</span>
+                        <span class="text-soft" th:text="${team.totaalScore}">0</span>
+                    </div>
+                </div>
+
+                <!-- Invitecode hergenereren (enkel eigenaar) -->
+                <div th:if="${isEigenaar}" class="panel-body">
+                    <form th:action="@{/teams/{id}/hergenereer-code(id=${team.id})}" method="post">
+                        <button type="submit" class="btn btn-gold btn-sm">
+                            Invitecode hergenereren
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Ledenlijst -->
+                <div class="panel-body">
+                    <h3 class="section-title">Leden</h3>
+                    <table class="table team-table table-sm mt-2">
+                        <thead>
+                        <tr>
+                            <th>Gebruikersnaam</th>
+                            <th>Rol</th>
+                            <th>Score</th>
+
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="lid : ${leden}">
+                            <td th:text="${lid.user.username}">naam</td>
+                            <td>
+                                <span th:if="${lid.user.id == team.eigenaar.id}"
+                                      style="color:#A8ED60; font-weight:700;">Eigenaar</span>
+                                <span th:unless="${lid.user.id == team.eigenaar.id}"
+                                      style="color:rgba(240,255,224,0.6);">Lid</span>
+                            </td>
+                            <td th:text="${lid.score}">0</td>
+                            <!-- Verwijder-knop: alleen eigenaar, niet voor zichzelf -->
+                            <td th:if="${isEigenaar}">
+                                <form th:if="${lid.user.id != team.eigenaar.id}"
+                                      th:action="@{/teams/{teamId}/leden/{lidId}/verwijderen(teamId=${team.id},lidId=${lid.id})}"
+                                      method="post">
+                                    <button type="button"
+                                            onclick="openModal(this.closest('form'))"
+                                            class="btn btn-sm"
+                                            style="background:rgba(220,53,69,0.15); color:#f87171; border:1px solid rgba(220,53,69,0.3);">
+                                        Verwijderen
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                        </tbody>
+
+
+                    </table>
+                </div>
+
+                <div class="panel-body">
+                    <a th:href="@{/teams/scorebord/{id}(id=${team.id})}" class="btn btn-gold btn-sm">
+                        Bekijk scoreboard
+                    </a>
+                </div>
+            </div>
+
+            <div th:if="${fout != null}" class="empty-state mt-4">
+                <p class="mb-0" th:text="${fout}">Foutmelding</p>
+            </div>
+        </div>
+    </main>
+</div>
+<!-- Delete modal -->
+<div id="deleteModal" class="modal-overlay" onclick="handleOverlayClick(event)">
+    <div class="modal-card">
+        <div class="modal-title">Lid verwijderen?</div>
+        <div class="modal-subtitle">Dit kan niet ongedaan worden gemaakt.</div>
+        <div class="modal-actions">
+            <button class="btn-modal-cancel" onclick="closeModal()">Annuleren</button>
+            <button class="btn-modal-confirm" onclick="confirmDelete()">Ja, verwijderen</button>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    let pendingForm = null;
+
+    function openModal(form) {
+        pendingForm = form;
+        document.getElementById('deleteModal').classList.add('open');
+    }
+
+    function closeModal() {
+        pendingForm = null;
+        document.getElementById('deleteModal').classList.remove('open');
+    }
+
+    function confirmDelete() {
+        if (pendingForm) pendingForm.submit();
+    }
+
+    function handleOverlayClick(e) {
+        if (e.target === document.getElementById('deleteModal')) closeModal();
+    }
+
+    document.addEventListener('keydown', e => {
+        if (e.key === 'Escape') closeModal();
+    });
+</script>
+</body>
+</html>

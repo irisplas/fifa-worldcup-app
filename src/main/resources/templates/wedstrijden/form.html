@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="nl" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><title>Wedstrijd toevoegen</title></head>
+<body>
+<h1>Wedstrijd toevoegen</h1>
+<form th:action="@{/admin/wedstrijden/toevoegen}" th:object="${wedstrijdDTO}" method="post">
+    <input type="text" th:field="*{landA}" placeholder="Land A">
+    <input type="text" th:field="*{landB}" placeholder="Land B">
+    <input type="datetime-local" th:field="*{datum}">
+    <input type="text" th:field="*{stad}" placeholder="Stad">
+    <input type="text" th:field="*{stadion}" placeholder="Stadion">
+    <input type="text" th:field="*{stadiumCode}" placeholder="Stadiumcode">
+    <button type="submit">Opslaan</button>
+</form>
+</body>
+</html>

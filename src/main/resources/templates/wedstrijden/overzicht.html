@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <title>FIFA World Cup 2026 – Overzicht</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link th:href="@{/css/overzicht.css}" rel="stylesheet"/>
+    <link th:href="@{/css/navbar.css}" rel="stylesheet">
+    <style>
+        /* ── Filter tabs ── */
+        .filter-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: .5rem;
+            margin-bottom: 1.8rem;
+        }
+        .filter-btn {
+            padding: .45rem 1.1rem;
+            border-radius: 999px;
+            font-size: .88rem;
+            font-weight: 600;
+            border: 1px solid rgba(168,237,96,0.35);
+            background: transparent;
+            color: rgba(240,255,224,0.65);
+            cursor: pointer;
+            text-decoration: none;
+            transition: background .15s, color .15s, border-color .15s;
+        }
+        .filter-btn:hover {
+            background: rgba(168,237,96,0.1);
+            color: #f0ffe0;
+        }
+        .filter-btn.active {
+            background: #A8ED60;
+            color: #0d0d1a;
+            border-color: #A8ED60;
+        }
+        /* ── Prognose badge op kaart ── */
+        .prognose-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: .3rem;
+            padding: 2px 10px;
+            border-radius: 999px;
+            font-size: .78rem;
+            font-weight: 700;
+        }
+        .badge-ingevuld {
+            background: rgba(168,237,100);
+            color: rgba(240,255,224);
+            border: 1px solid rgba(168,237,96,0.35);
+        }
+        .badge-open {
+            background: rgba(255,255,255,0.9);
+            color: #1452;
+            border: 1px solid rgba(255,255,255,0.12);
+        }
+    </style>
+</head>
+<body>
+
+<div th:replace="~{fragments/navbar :: mainNavbar}"></div>
+<div class="container py-5">
+
+    <div class="page-header mb-4">
+        <h1 class="page-title">Wedstrijdoverzicht</h1>
+        <p class="page-subtitle">Alle wedstrijden gesorteerd op datum</p>
+    </div>
+
+    <!-- Filter tabs (alleen voor ingelogde gebruikers) -->
+    <div th:if="${isIngelogd}" class="filter-bar">
+        <a th:href="@{/wedstrijden(filter='alle')}"
+           th:classappend="${huidigFilter == 'alle'} ? 'active' : ''"
+           class="filter-btn">Alle</a>
+        <a th:href="@{/wedstrijden(filter='geen-prognose')}"
+           th:classappend="${huidigFilter == 'geen-prognose'} ? 'active' : ''"
+           class="filter-btn">Geen prognose</a>
+        <a th:href="@{/wedstrijden(filter='met-prognose')}"
+           th:classappend="${huidigFilter == 'met-prognose'} ? 'active' : ''"
+           class="filter-btn">Met prognose</a>
+        <a th:href="@{/wedstrijden(filter='niet-voltooid')}"
+           th:classappend="${huidigFilter == 'niet-voltooid'} ? 'active' : ''"
+           class="filter-btn">Nog niet gespeeld</a>
+        <a th:href="@{/wedstrijden(filter='voltooid')}"
+           th:classappend="${huidigFilter == 'voltooid'} ? 'active' : ''"
+           class="filter-btn">Gespeeld</a>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-md-4" th:each="wedstrijd : ${wedstrijden}">
+            <div class="custom-card">
+                <div class="card-top">
+                    <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:.4rem;">
+                        <span class="label">Wedstrijd</span>
+                        <!-- Prognose-indicator (ingelogd) -->
+                        <span th:if="${isIngelogd and heeftPrognoseMap[wedstrijd.id]}"
+                              class="prognose-badge badge-ingevuld">✓ Ingevuld</span>
+                        <span th:if="${isIngelogd and !heeftPrognoseMap[wedstrijd.id]}"
+                              class="prognose-badge badge-open">Geen prognose</span>
+                    </div>
+                    <h5 class="match-title"
+                        th:text="${wedstrijd.landA} + ' vs ' + ${wedstrijd.landB}">
+                    </h5>
+                </div>
+                <div class="card-body-section">
+                    <div class="match-info">
+                        <span class="info-label">Datum</span>
+                        <span th:text="${#temporals.format(wedstrijd.datum, 'dd/MM/yyyy')}"></span>
+                    </div>
+                    <div class="match-info">
+                        <span class="info-label">Tijdstip</span>
+                        <span th:text="${#temporals.format(wedstrijd.datum, 'HH:mm')}"></span>
+                    </div>
+                    <div class="match-info">
+                        <span class="info-label">Stadion</span>
+                        <span th:text="${wedstrijd.stadion}"></span>
+                    </div>
+                    <div class="match-info">
+                        <span class="info-label">Stad</span>
+                        <span th:text="${wedstrijd.stad}"></span>
+                    </div>
+                    <div class="match-info" th:if="${wedstrijd.gespeeld}">
+                        <span class="info-label">Uitslag</span>
+                        <span th:text="${wedstrijd.scoreA} + ' - ' + ${wedstrijd.scoreB}"></span>
+                    </div>
+                </div>
+                <div class="card-footer-section">
+                    <a th:href="@{/wedstrijden/{id}(id=${wedstrijd.id})}"
+                       class="btn btn-outline-accent w-100">
+                        Bekijk wedstrijd
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="empty-state" th:if="${#lists.isEmpty(wedstrijden)}">
+        <p th:if="${huidigFilter != 'alle'}">Geen wedstrijden gevonden voor deze filter.</p>
+        <p th:if="${huidigFilter == 'alle'}">Er zijn momenteel geen wedstrijden beschikbaar.</p>
+    </div>
+
+</div>
+
+<footer class="custom-footer text-center py-4 mt-5">
+    <span>FIFA World Cup 2026 Voorspeller Iris Plas &copy; 2026</span>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    document.addEventListener("DOMContentLoaded", () => {
+        const cards = document.querySelectorAll(".custom-card");
+        cards.forEach(card => {
+            card.addEventListener("mouseenter", () => {
+                card.style.transform = "translateY(-6px)";
+                card.style.boxShadow = "0 12px 48px #D4FA61";
+            });
+            card.addEventListener("mouseleave", () => {
+                card.style.transform = "translateY(0)";
+                card.style.boxShadow = "0 3px 24px #D4FA61";
+            });
+        });
+    });
+</script>
+</body>
+</html>
